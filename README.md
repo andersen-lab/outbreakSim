@@ -176,6 +176,24 @@ $$\text{rel\_sus} = \text{rel\_sus} \times \text{sus} \times f_{\text{quar}} \ti
 
 ### B. Epidemic Dynamics
 
+Based on the provided code, the absolute and relative yields measure test efficiency from two different perspectives:
+
+####  Absolute Yield (`test_yield`)
+
+* **Formula:** $\frac{\text{new\_diagnoses}}{\text{new\_tests}}$
+* **What it measures:** This is the standard **test positivity rate**—the actual fraction of administered tests that return a positive result.
+* **Interpretation:** It tells you raw performance. For example, an absolute yield of $0.05$ means $5\%$ of all tests conducted resulted in a positive diagnosis.
+
+---
+
+#### Relative Yield (`rel_test_yield`)
+
+* **Formula:** $\frac{\text{Absolute Yield}}{\text{Baseline Prevalence}}$
+*(where Baseline Prevalence is estimated as $\frac{\text{n\_infectious}}{\text{n\_alive} - \text{cum\_diagnoses}}$)*
+* **What it measures:** This compares your testing strategy's positivity rate against the background prevalence of infection in the available population (alive and not yet diagnosed people who could potentially be tested).
+* **Interpretation:** It tells you how much **more or less efficient** your testing is compared to choosing someone completely at random from the population:
+* **Relative yield > 1:** Your testing strategy is successfully targeted (finding more positives than random chance would).
+* **Relative yield < 1:** Your testing is less efficient than random sampling (e.g., testing mostly low-risk or already-cleared groups).
 * **Doubling Time:** Calculated over a rolling window using exponential approximation:
 
 $$\text{Days to Double} = \min\left( \text{window} \times \frac{\log(2)}{\log\left(\frac{\text{Infections}_t}{\text{Infections}_{t - \text{window}}}\right)}, \text{max\_doubling\_time} \right)$$
@@ -193,3 +211,8 @@ $$\text{Mean Infectious Duration} \times \frac{\text{New Local Infections}}{\tex
 * **Generation Time (Serial Interval):**
 * **True Interval:** Days elapsed from source exposure to target exposure.
 * **Clinical Interval:** Days elapsed from source symptom onset to target symptom onset.
+
+# sequence fitness values
+Bloom lab fitness scores: Derived from SARS-CoV-2 phylogenetic trees by comparing independent mutation occurrences along branches against neutral expectations calibrated from synonymous sites—yielding log-fitness values near 0 for neutral changes, negative values for deleterious ones, and positive values for beneficial ones.
+rel_beta for each unique haplotype is calculated as:
+nt_fitness.csv is loaded into a (1-indexed site, nucleotide) lookup table, converts incoming 0-indexed sites to 1-indexed, sums log-fitness scores across a variant's mutations, multiplies by scale, and computes exp(log_fit * scale) (returning 1.0 for empty or unknown mutation sets). Please note that scale is needed because Bloom lab's nt_fitness.csv estimates relative fitness from phylogenetic sequence counts (comparing observed vs. expected mutation counts across millions of global genomes). Those log-fitness numbers live on an abstract statistical scale, whereas Covasim's rel_beta is a direct epidemiological transmission multiplier (e.g., rel_beta = 1.5 means 50% higher per-contact transmission probability).
